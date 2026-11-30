@@ -78,11 +78,12 @@ The reported deployment measurement adds 8.9–10.0 ms steady-state latency and 
 
 ## Method overview
 
-![PAGE method](figures/PAGE_Figure2.png)
+![Figure 2. PAGE patch gate and PAR adaptive writeback, showing a distractor patch edited and a displaced task-object patch retained.](figures/PAGE_Figure2.png)
 
-- **Proprioception-Anchored Clean Memory.** Retrieve the K=8 clean demonstration states nearest to the current proprioceptive state.
-- **Asymmetric 9×9 Exemplar-Minimum Gate.** Calibrate clean leave-one-out thresholds with strict 1×1 matching at a 1.5% clean firing target. At test time, compare each query patch with the valid 9×9 neighbourhoods of the K exemplars and apply 3×3 max pooling.
-- **Closed-Form PAR Soft Contraction.** Contract active patches toward the original-position K8 mean. `repair_mode="hard_replace"` is available only for controlled ablations.
+PAGE builds a proprioception-indexed feature memory and fits a rank-64 PCA basis from clean demonstrations. Offline leave-one-out calibration uses same-position (1×1) matching and 3×3 max pooling to set thresholds for each state cluster, camera, and patch, with a clean firing-rate target of 1.5%.
+
+- **(A) Patch gate.** At test time, the robot's current proprioceptive state retrieves eight clean reference frames. For each fixed query patch, PAGE finds the smallest normalized PCA-residual distance across the valid 9×9 neighbourhood in each reference frame. It then applies 3×3 max pooling and compares the score with the calibrated threshold. In the figure, a displaced task-object patch finds a nearby clean match and is retained, while the distractor patch exceeds the threshold and is selected for repair.
+- **(B) Adaptive writeback.** For a selected patch, Proprioception-Anchored Repair (PAR) moves the observed feature toward the mean of the eight references at the patch's original position. The repair fraction $1-w_i$ increases with the patch's deviation from clean PCA statistics. When the gate is closed, the observed feature passes through unchanged. `repair_mode="hard_replace"` sets $w_i=0$ for ablations.
 
 ## Quickstart
 
