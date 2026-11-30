@@ -78,7 +78,7 @@ The reported deployment measurement adds 8.9–10.0 ms steady-state latency and 
 
 ## Method overview
 
-![Figure 2. PAGE patch gate and PAR adaptive writeback, showing a distractor patch edited and a displaced task-object patch retained.](figures/PAGE_Figure2.png)
+![Figure 2. PAGE patch gate and PAR adaptive writeback, showing a distractor patch edited and a displaced task-object patch retained.](https://raw.githubusercontent.com/madman008qqas/PAGE/76c7063107e270cbb2f5261a28e7b63ec684151f/figures/PAGE_Figure2.png)
 
 PAGE builds a proprioception-indexed feature memory and fits a rank-64 PCA basis from clean demonstrations. Offline leave-one-out calibration uses same-position (1×1) matching and 3×3 max pooling to set thresholds for each state cluster, camera, and patch, with a clean firing-rate target of 1.5%.
 
