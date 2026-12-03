@@ -9,8 +9,8 @@
 
 [Paper](#citation) · [Method](#method-overview) · [Key Results](#key-results) · [Ablations](#key-ablations) · [Quickstart](#quickstart) · [Citation](#citation)
 
-PAGE is a training-free, zero-shot visual feature repair framework for frozen vision-language-action (VLA) policies.
-It retains clean fine-tuning demonstrations as inference-time references to repair shifted visual patch features before action prediction.
+We propose a paradigm for visual robustness in frozen vision-language-action (VLA) policies: reusing clean fine-tuning demonstrations at deployment as references to repair shifted visual features without collecting shifted-scene data or retraining.
+**PAGE** (Patch-wise Anomaly-Gated Editing) instantiates this paradigm as a training-free, zero-shot method for frozen VLAs exposing intermediate spatial patch tokens, independent of the action-head design.
 
 **Highlights**
 
