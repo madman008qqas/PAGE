@@ -1,84 +1,101 @@
 <div align="center">
 
-# PAGE: Repurposing Clean Demonstrations for Test-Time Visual Feature Repair in Frozen VLA Policies
+# PAGE: Test-Time Visual Feature Repair from Clean Demonstrations for Frozen VLA Policies
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python >= 3.10](https://img.shields.io/badge/python-%3E%3D3.10-blue.svg)](pyproject.toml)
 [![PyTorch >= 2.1](https://img.shields.io/badge/PyTorch-%3E%3D2.1-ee4c2c.svg)](pyproject.toml)
 [![Paper](https://img.shields.io/badge/paper-arXiv%3A%20coming%20soon-red.svg)](#citation)
 
-[Paper](#citation) · [Project Page](#key-results) · [Method](#method-overview) · [Key Results](#key-results) · [Quickstart](#quickstart) · [Citation](#citation)
+[Paper](#citation) · [Method](#method-overview) · [Key Results](#key-results) · [Ablations](#key-ablations) · [Quickstart](#quickstart) · [Citation](#citation)
 
-PAGE is a training-free visual intervention for frozen vision-language-action policies.
-It repurposes clean demonstrations at test time to repair patch features before action prediction.
+PAGE is a training-free, zero-shot visual feature repair framework for frozen vision-language-action (VLA) policies.
+It retains clean fine-tuning demonstrations as inference-time references to repair shifted visual patch features before action prediction.
 
 **Highlights**
 
-- Training-free inference with frozen policy weights
-- Clean-only state-conditioned memory and no external VLM
-- Under 10 ms steady-state latency in the reported deployment measurement
-- Evaluation across RoboTwin 2.0, VLA-Arena, and a physical dual-arm platform
+- Training-free inference with frozen policy weights and no shifted-scene calibration
+- Clean-only proprioception-indexed memory with no external vision models
+- Under 2 ms steady-state latency overhead (`0.7–1.9 ms`), under 1.0 GiB GPU memory overhead, and `158.07 MiB` total 5-task disk footprint (`28.9×` compression) on OpenVLA-OFT
+- Validated across RoboTwin 2.0, VLA-Arena ($\pi_{0.5}$ and OpenVLA-OFT), and physical dual-arm manipulation
 
 </div>
 
 ## Release status
 
 - [x] PAGE/PAR operator, clean-only leave-one-out calibration, synthetic example, and unit tests
-- [ ] arXiv preprint, project page, and real-robot comparison videos
+- [ ] arXiv preprint link, project page, and real-robot comparison videos
 
-## Teaser
+## Overview
 
-![PAGE overview](figures/method_overview.png)
+![PAGE overview](figures/PAGE_figuremain.png)
 
-PAGE detects visual feature deviations against a proprioception-anchored clean memory and repairs only the gated patches.
+PAGE retrieves pose-matched clean demonstrations using uncorrupted robot proprioception, isolates anomalous visual patches with spatially tolerant local matching, and softly contracts only gated patches toward the clean feature distribution.
 
 ## Key results
 
-### RoboTwin 2.0 with π0.5
+### RoboTwin 2.0 with $\pi_{0.5}$
 
-The released configuration is the unbudgeted pooled 9×9 PAGE method. Values are success rates.
+The released configuration is the unbudgeted pooled $9\times 9$ PAGE method. Values are success rates (`demo_clean` / `demo_randomized`).
 
-| Task | Official vanilla C2C | Official vanilla C2R | PAGE C2C | PAGE C2R |
-|---|---:|---:|---:|---:|
-| `lift_pot` | 98% | 35% | 97% | 52% |
-| `beat_block_hammer` | 93% | 23% | 92% | 38% |
-| `rotate_qrcode` | 90% | 21% | 84% | 58% |
-| `handover_mic` | 98% | 6% | 99% | 42% |
-| `stack_blocks_two` | 91% | 43% | 89% | 64% |
-| `move_can_pot` | 60% | 10% | 60% | 36% |
-| `place_object_basket` | 70% | 29% | 70% | 62% |
-| **Mean success rate** | **85.7%** | **23.9%** | **84.4%** | **50.3%** |
+| Task | Official vanilla C2C | Official vanilla C2R | Local vanilla C2C | Local vanilla C2R | PAGE C2C | PAGE C2R |
+|---|---:|---:|---:|---:|---:|---:|
+| `lift_pot` | 98% | 35% | 100% | 38% | 97% | **52%** |
+| `beat_block_hammer` | 93% | 23% | 85% | 12% | 92% | **38%** |
+| `rotate_qrcode` | 90% | 21% | 91% | 20% | 84% | **58%** |
+| `handover_mic` | 98% | 6% | 99% | 8% | 99% | **42%** |
+| `stack_blocks_two` | 91% | 43% | 93% | 44% | 89% | **64%** |
+| `move_can_pot` | 60% | 10% | 59% | 12% | 60% | **36%** |
+| `place_object_basket` | 70% | 29% | 68% | 42% | 70% | **62%** |
+| **Mean (7 Tasks)** | **85.7%** | **23.9%** | **85.0%** | **25.1%** | **84.4%** | **50.3%** |
 
-The C2R mean changes from 23.9% to 50.3% (**+26.4 pp**), while the C2C success rate is almost unaffected.
+PAGE raises mean randomized-scene success by **+26.4%** over the official vanilla baseline (`23.9% -> 50.3%`) and **+25.1%** over the matched local vanilla control (`25.1% -> 50.3%`), while preserving clean-scene success (`84.4%`).
 
 ### VLA-Arena
 
-| Frozen backbone | Official vanilla L0 | Official vanilla L1 | PAGE L0 | PAGE L1 |
-|---|---:|---:|---:|---:|
-| π0.5 | 88% | 6% | 88.0% | 34.0% |
-| OpenVLA-OFT | 96% | 14% | 96.0% | 34.0% |
-| **Mean success rate** | **92.0%** | **10.0%** | **92.0%** | **34.0%** |
+| Frozen backbone | Official vanilla L0 | Official vanilla L1 | Local vanilla L0 | Local vanilla L1 | PAGE L0 | PAGE L1 |
+|---|---:|---:|---:|---:|---:|---:|
+| $\pi_{0.5}$ | 88% | 16% | 88% | 6% | 88% | **34%** |
+| OpenVLA-OFT | 99% | 13% | 96% | 14% | 96% | **34%** |
+| **Mean** | **93.5%** | **14.5%** | **92.0%** | **10.0%** | **92.0%** | **34.0%** |
 
-PAGE improves the reported L1 means by **+28 pp** for π0.5 and **+20 pp** for OpenVLA-OFT, with L0 unchanged.
+Under static distractors (L1), PAGE reaches **34%** on both policies (**+18%** and **+21%** over official published baselines; **+28%** and **+20%** over matched local vanilla controls) while matching both local clean baselines exactly.
 
 ### Physical dual-arm evaluation
 
-On AgileX Cobot Magic dual-PiPER hardware, both methods completed 25/25 clean trials. Under visual interference, frozen vanilla achieved 14/25 and PAGE achieved 20/25.
+On an AgileX Cobot Magic dual-PiPER platform executing sequential three-bowl stacking ($N=25$ trials per condition), PAGE matches the 100% clean baseline and raises success under visual interference from 56% to 80% (**+24%**).
 
-| Condition | Frozen vanilla | PAGE | Δ |
+| Condition | Frozen vanilla | PAGE | $\Delta$ |
 |---|---:|---:|---:|
-| In-domain clean | 25/25 (100%) | 25/25 (100%) | 0 pp |
-| Visual interference | 14/25 (56%) | 20/25 (80%) | +24 pp |
+| In-domain (Clean) | 25/25 (100%) | 25/25 (100%) | +0% |
+| Scene generalization (Visual interference) | 14/25 (56%) | 20/25 (80%) | **+24%** |
 
-![AgileX dual-arm evaluation](figures/PAGE_Figure5_real_robot.png)
+![AgileX dual-arm evaluation](figures/PAGE_Figure3_real_robot.png)
 
 ### Deployment overhead
 
-The reported deployment measurement adds 8.9–10.0 ms steady-state latency and approximately 1.8 GiB of GPU memory for the resident reference residuals.
+Profiled on VLA-Arena OpenVLA-OFT (seed 7, 50 episodes per suite, 5 tasks) with our bit-exact image-backed reference store and overlapped pinned-host streaming:
+
+| Suite | Method | Avg steady-state latency (ms) | Avg GPU alloc (GiB) | 5-Task disk (MiB) |
+|---|---|---:|---:|---:|
+| L0 (Clean) | Vanilla | 106.06 | 15.44 | — |
+| L0 (Clean) | PAGE | **107.99** (+1.93) | **16.42** | **158.07** |
+| L1 (StaticDistractors) | Vanilla | 107.31 | 15.44 | — |
+| L1 (StaticDistractors) | PAGE | **108.01** (+0.70) | **16.42** | **158.07** |
+
+PAGE adds only **0.7–1.9 ms** per policy step (<1.9% overhead), keeps average GPU memory overhead under **1.0 GiB** (`16.67 GiB` peak), and compresses 5-task deployment storage by **28.9×** to **158.07 MiB** (~31.6 MiB/task) while reconstructing bit-exact FP32 reference banks on task load (`6.09–6.11 s` one-time cold start).
+
+## Key ablations
+
+- **Proprioceptive indexing (all 7 RoboTwin 2.0 tasks, C2R):** Holding the $9\times 9$ gate, $3\times 3$ max pooling, state-cluster routing, and PAR contraction fixed, pose-matched clean retrieval averages **50.3%** vs. **42.9%** for shuffled-state retrieval (**+7.4%** mean, outperforming shuffled on 6/7 tasks) and **25.1%** for local vanilla.
+- **PAR adaptive contraction (3 RoboTwin 2.0 tasks, C2R):** Averaged across `rotate_qrcode`, `stack_blocks_two`, and `place_object_basket` (150 trials/operator), PAR achieves **61.3%**, outperforming fixed-strength contraction ($w_i=0.5$, **56.0%**, +5.3%) and hard replacement ($w_i=0$, **51.3%**, +10.0%) with zero per-task regressions.
+- **Held-out clean-reference recovery (all 7 RoboTwin 2.0 tasks):** Across 210 archived randomized requests (30/task), **210/210 (100%)** move closer to a library-held-out clean reference built from episodes 45–49, with per-task median $\ell_2$ distance reductions of `8.61–14.88`.
+
+Full tables are in [docs/results.md](docs/results.md).
 
 ## Method overview
 
-![Figure 2. PAGE patch gate and PAR adaptive writeback, showing a distractor patch edited and a displaced task-object patch retained.](https://raw.githubusercontent.com/madman008qqas/PAGE/76c7063107e270cbb2f5261a28e7b63ec684151f/figures/PAGE_Figure2.png)
+![Figure 2. PAGE patch gate and PAR adaptive writeback, showing a distractor patch edited and a displaced task-object patch retained.](figures/PAGE_Figure2.png)
 
 PAGE builds a proprioception-indexed feature memory and fits a rank-64 PCA basis from clean demonstrations. Offline leave-one-out calibration uses same-position (1×1) matching and 3×3 max pooling to set thresholds for each state cluster, camera, and patch, with a clean firing-rate target of 1.5%.
 
@@ -115,7 +132,7 @@ repaired, telemetry = patch_intervention_normres_v4(
 - `src/page/reference.py` — state-conditioned K8 retrieval
 - `configs/example.yaml` — released parameters
 - `docs/method.md` — implementation contract
-- `docs/results.md` — benchmark summary
+- `docs/results.md` — benchmark and ablation summary
 - `examples/minimal_repair.py` — synthetic end-to-end example
 - `tests/` — operator tests
 
@@ -125,7 +142,7 @@ The repository contains no private datasets, model checkpoints, rollout logs, or
 
 ```bibtex
 @misc{page2026,
-  title        = {PAGE: Repurposing Clean Demonstrations for Test-Time Visual Feature Repair in Frozen VLA Policies},
+  title        = {PAGE: Test-Time Visual Feature Repair from Clean Demonstrations for Frozen VLA Policies},
   author       = {{PAGE authors}},
   year         = {2026},
   howpublished = {arXiv preprint},
