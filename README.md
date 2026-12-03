@@ -16,7 +16,7 @@ It retains clean fine-tuning demonstrations as inference-time references to repa
 
 - Training-free inference with frozen policy weights and no shifted-scene calibration
 - Clean-only proprioception-indexed memory with no external vision models
-- Under 2 ms steady-state latency overhead (`0.7–1.9 ms`), under 1.0 GiB GPU memory overhead, and `158.07 MiB` total 5-task disk footprint (`28.9×` compression) on OpenVLA-OFT
+- Under 2 ms steady-state latency overhead (`0.7–1.9 ms`), under 1.0 GiB GPU memory overhead, and `158.07 MiB` total 5-task disk footprint (`28.9×` compression)
 - Validated across RoboTwin 2.0, VLA-Arena ($\pi_{0.5}$ and OpenVLA-OFT), and physical dual-arm manipulation
 
 </div>
